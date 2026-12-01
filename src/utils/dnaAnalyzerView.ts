@@ -1,5 +1,4 @@
-// Dedicated module structure for DNA Analyzer view rendering if separated into a new file
-export function renderDNAAnalyzerView() {
+export function renderDNAAnalyzerView(): string {
     return `
         <section id="dna-analyzer" class="view">
             <div class="page-header flex items-center justify-between mb-6">
@@ -70,12 +69,12 @@ export function renderDNAAnalyzerView() {
                     <div class="settings-card">
                         <h3>Reverse Complement</h3>
                         <textarea id="outRC" rows="3" class="w-full bg-[#0B1120] border border-[#1E293B] rounded-lg p-2 text-xs font-mono mt-2" readonly></textarea>
-                        <button class="chip mt-2" onclick="downloadFile('reverse_complement.txt', document.getElementById('outRC').value)">Download FASTA</button>
+                        <button class="chip mt-2" onclick="downloadFile('reverse_complement.txt', (document.getElementById('outRC') as HTMLTextAreaElement).value)">Download FASTA</button>
                     </div>
                     <div class="settings-card">
                         <h3>Transcription (RNA)</h3>
                         <textarea id="outRNA" rows="3" class="w-full bg-[#0B1120] border border-[#1E293B] rounded-lg p-2 text-xs font-mono mt-2" readonly></textarea>
-                        <button class="chip mt-2" onclick="downloadFile('transcript.txt', document.getElementById('outRNA').value)">Download RNA</button>
+                        <button class="chip mt-2" onclick="downloadFile('transcript.txt', (document.getElementById('outRNA') as HTMLTextAreaElement).value)">Download RNA</button>
                     </div>
                 </div>
 
@@ -90,7 +89,7 @@ export function renderDNAAnalyzerView() {
                         </select>
                     </div>
                     <textarea id="outProtein" rows="4" class="w-full bg-[#0B1120] border border-[#1E293B] rounded-lg p-2 text-xs font-mono" readonly></textarea>
-                    <button class="chip mt-3" onclick="downloadFile('protein.faa', document.getElementById('outProtein').value)">Download Protein FASTA</button>
+                    <button class="chip mt-3" onclick="downloadFile('protein.faa', (document.getElementById('outProtein') as HTMLTextAreaElement).value)">Download Protein FASTA</button>
                 </div>
 
                 <!-- Tab 5: ORFs -->
