@@ -1,23 +1,4 @@
 import { useState, useMemo } from 'react';
-import {
-  Dna,
-  FileCode,
-  Activity,
-  Compass,
-  Search,
-  Globe,
-  Database,
-  Star,
-  Clock,
-  ArrowRight,
-  ExternalLink,
-  ChevronRight,
-  Sparkles,
-  Layers,
-  FlaskConical,
-  Binary
-} from 'lucide-react';
-
 export interface RecentActivityItem {
   id: string;
   toolName: string;
