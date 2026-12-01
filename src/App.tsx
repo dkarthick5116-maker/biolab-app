@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import  { useState } from 'react';
 import { Menu, X, Dna, LayoutDashboard } from 'lucide-react';
 import { parseFastaOrRaw, validateAndCleanDNA, calculateStats, getReverseComplement, transcribeDNA, translateDNA, findORFs, DNAStats, ORFResult } from './utils/dnaEngine';
 
