@@ -1,24 +1,16 @@
 {
   "name": "BioLab 2.0 - Bioinformatics Workstation",
   "short_name": "BioLab 2.0",
-  "description": "Intelligent workspace for computational biology and sequence analysis.",
   "start_url": "/",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#0B1120",
   "theme_color": "#0B1120",
-  "scope": "/",
   "icons": [
     {
-      "src": "/file_000000008d8481fd89e2635c31762413.png",
+      "src": "/icon.png",
       "sizes": "192x192 512x512",
       "type": "image/png",
       "purpose": "any maskable"
     }
-  ],
-  "categories": [
-    "education",
-    "productivity",
-    "utilities"
   ]
 }
