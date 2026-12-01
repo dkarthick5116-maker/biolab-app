@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioLab 2.0</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-icon">B2</div>
+                <span class="logo-text">BioLab <span class="accent">2.0</span></span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#" class="nav-item active" data-target="dashboard">Dashboard</a></li>
+                <li><a href="#" class="nav-item" data-target="explore">Explore Tools</a></li>
+                <li><a href="#" class="nav-item" data-target="databases">Biological Databases</a></li>
+                <li><a href="#" class="nav-item" data-target="settings">Settings</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="topbar">
+                <input type="text" id="searchInput" placeholder="Search biological tools, databases, sequences..." />
+                <span class="badge">Engine Ready</span>
+            </header>
+
+            <div class="content-body">
+                <!-- Dashboard View -->
+                <section id="dashboard" class="view active-view">
+                    <div class="welcome-banner">
+                        <h1>Welcome to BioLab 2.0</h1>
+                        <p>Your intelligent workspace for biological sequence analysis, database exploration, and scientific discovery.</p>
+                    </div>
+                    <h2>Quick Access Tools</h2>
+                    <div class="tools-grid">
+                        <div class="tool-card">
+                            <h3>DNA Analyzer</h3>
+                            <p>Base frequency calculation, GC/AT skew, and sequence validation.</p>
+                            <span class="status-badge">Coming Soon</span>
+                        </div>
+                        <div class="tool-card">
+                            <h3>RNA Analyzer</h3>
+                            <p>RNA transcription and secondary structure folding prediction.</p>
+                            <span class="status-badge">Coming Soon</span>
+                        </div>
+                        <div class="tool-card">
+                            <h3>Protein Analyzer</h3>
+                            <p>Molecular weight estimation and isoelectric point profiling.</p>
+                            <span class="status-badge">Coming Soon</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Explore View -->
+                <section id="explore" class="view">
+                    <h1>Explore Tools</h1>
+                    <p>Browse available bioinformatics modules and pipeline utilities.</p>
+                </section>
+
+                <!-- Databases View -->
+                <section id="databases" class="view">
+                    <h1>Biological Databases</h1>
+                    <p>External repository status and connectivity registry.</p>
+                </section>
+
+                <!-- Settings View -->
+                <section id="settings" class="view">
+                    <h1>Settings</h1>
+                    <p>Configure workspace preferences and environment parameters.</p>
+                </section>
+            </div>
+        </main>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
