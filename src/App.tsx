@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Menu, X, Dna, LayoutDashboard } from 'lucide-react';
-import Dashboard from './components/Dashboard';
+import { Menu, X, Dna, LayoutDashboard, FileCode } from 'lucide-react';
+import Dashboard, { RecentActivityItem } from './components/Dashboard';
+import RNAAnalyzer from './components/RNAAnalyzer';
 import { parseFastaOrRaw, validateAndCleanDNA, calculateStats, getReverseComplement, transcribeDNA, translateDNA, findORFs, DNAStats, ORFResult } from './utils/dnaEngine';
 
 export default function App() {
@@ -14,7 +15,19 @@ export default function App() {
   const [rnaSeq, setRnaSeq] = useState('');
   const [proteinSeq, setProteinSeq] = useState('');
   const [orfs, setOrfs] = useState<ORFResult[]>([]);
-  const [favorites, setFavorites] = useState<string[]>(['dna-analyzer']);
+  const [favorites, setFavorites] = useState<string[]>(['dna-analyzer', 'rna-analyzer']);
+  const [activities, setActivities] = useState<RecentActivityItem[]>([]);
+
+  const handleRecordActivity = (act: { toolName: string; description: string; viewId: string }) => {
+    const newItem: RecentActivityItem = {
+      id: Date.now().toString(),
+      toolName: act.toolName,
+      description: act.description,
+      timestamp: 'Just now',
+      viewId: act.viewId
+    };
+    setActivities(prev => [newItem, ...prev.slice(0, 4)]);
+  };
 
   const handleToggleFavorite = (toolId: string) => {
     setFavorites(prev =>
@@ -37,6 +50,12 @@ export default function App() {
     setRnaSeq(transcribeDNA(cleaned));
     setProteinSeq(translateDNA(cleaned, frame));
     setOrfs(findORFs(cleaned));
+
+    handleRecordActivity({
+      toolName: 'DNA Analyzer',
+      description: `Analyzed ${cleaned.length} bp sequence`,
+      viewId: 'dna-analyzer'
+    });
   };
 
   const handleFrameChange = (newFrame: number) => {
@@ -57,6 +76,7 @@ export default function App() {
         />
       )}
 
+      {/* Sidebar */}
       <aside
         style={{
           width: '260px',
@@ -91,15 +111,24 @@ export default function App() {
           >
             <LayoutDashboard size={16} /> Dashboard
           </button>
+          
+          <div style={{ fontSize: '0.75rem', color: '#94A3B8', textTransform: 'uppercase', padding: '12px 12px 6px' }}>Sequence Analysis</div>
           <button
             onClick={() => { setActiveView('dna-analyzer'); setSidebarOpen(false); }}
             style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 12px', background: activeView === 'dna-analyzer' ? '#162338' : 'none', color: activeView === 'dna-analyzer' ? '#19C5D8' : '#94A3B8', border: 'none', borderRadius: '6px', textAlign: 'left', cursor: 'pointer', marginBottom: '4px' }}
           >
             <Dna size={16} /> DNA Analyzer
           </button>
+          <button
+            onClick={() => { setActiveView('rna-analyzer'); setSidebarOpen(false); }}
+            style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 12px', background: activeView === 'rna-analyzer' ? '#162338' : 'none', color: activeView === 'rna-analyzer' ? '#8B7CFF' : '#94A3B8', border: 'none', borderRadius: '6px', textAlign: 'left', cursor: 'pointer', marginBottom: '4px' }}
+          >
+            <FileCode size={16} /> RNA Analyzer
+          </button>
         </nav>
       </aside>
 
+      {/* Main Container */}
       <main style={{ flex: 1, display: 'flex', flexDirection: 'column', width: '100%' }}>
         <header style={{ height: '64px', backgroundColor: '#111C2E', borderBottom: '1px solid #1E293B', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px', position: 'sticky', top: 0, zIndex: 80 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -116,14 +145,25 @@ export default function App() {
           </span>
         </header>
 
+        {/* Content Body */}
         <div style={{ padding: '24px', maxWidth: '1200px', width: '100%', margin: '0 auto', boxSizing: 'border-box' }}>
-          {activeView === 'dashboard' ? (
+          {activeView === 'dashboard' && (
             <Dashboard
               onNavigate={(viewId) => setActiveView(viewId)}
               favoriteToolIds={favorites}
               onToggleFavorite={handleToggleFavorite}
+              recentActivities={activities}
             />
-          ) : (
+          )}
+
+          {activeView === 'rna-analyzer' && (
+            <RNAAnalyzer
+              onBack={() => setActiveView('dashboard')}
+              onRecordActivity={handleRecordActivity}
+            />
+          )}
+
+          {activeView === 'dna-analyzer' && (
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
                 <div>
@@ -287,5 +327,4 @@ export default function App() {
       </main>
     </div>
   );
-          }
-                  
+                  }
