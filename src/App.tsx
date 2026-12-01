@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Menu, X, Dna, Database, Atom, History, Settings, Bookmark, LayoutDashboard, Compass } from 'lucide-react';
+import { Menu, X, Dna, LayoutDashboard } from 'lucide-react';
 import { parseFastaOrRaw, validateAndCleanDNA, calculateStats, getReverseComplement, transcribeDNA, translateDNA, findORFs, DNAStats, ORFResult } from './utils/dnaEngine';
 
 export default function App() {
@@ -42,7 +42,6 @@ export default function App() {
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#0B1120', color: '#F1F5F9', fontFamily: 'sans-serif' }}>
-      {/* Mobile Drawer Overlay */}
       {sidebarOpen && (
         <div
           onClick={() => setSidebarOpen(false)}
@@ -50,7 +49,6 @@ export default function App() {
         />
       )}
 
-      {/* Sidebar */}
       <aside
         style={{
           width: '260px',
@@ -64,7 +62,6 @@ export default function App() {
           transform: sidebarOpen ? 'translateX(0)' : 'translateX(-100%)',
           transition: 'transform 0.3s ease',
         }}
-        className="sidebar-responsive"
       >
         <div style={{ height: '64px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px', borderBottom: '1px solid #1E293B' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -95,9 +92,7 @@ export default function App() {
         </nav>
       </aside>
 
-      {/* Main Container */}
       <main style={{ flex: 1, display: 'flex', flexDirection: 'column', width: '100%' }}>
-        {/* Topbar */}
         <header style={{ height: '64px', backgroundColor: '#111C2E', borderBottom: '1px solid #1E293B', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px', position: 'sticky', top: 0, zIndex: 80 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <button
@@ -113,7 +108,6 @@ export default function App() {
           </span>
         </header>
 
-        {/* Content Body */}
         <div style={{ padding: '24px', maxWidth: '1200px', width: '100%', margin: '0 auto', boxSizing: 'border-box' }}>
           {activeView === 'dashboard' ? (
             <div>
@@ -152,7 +146,6 @@ export default function App() {
                 </button>
               </div>
 
-              {/* Input Area */}
               <div style={{ backgroundColor: '#162338', border: '1px solid #1E293B', borderRadius: '12px', padding: '16px', marginBottom: '20px' }}>
                 <textarea
                   rows={4}
@@ -177,7 +170,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Stats & Tabs */}
               {stats && (
                 <div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', marginBottom: '20px' }}>
@@ -303,4 +295,5 @@ export default function App() {
       </main>
     </div>
   );
-                        }
+                         }
+                       
