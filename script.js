@@ -1,14 +1,15 @@
 // Centralized Tool & Database Catalogs
 const TOOLS_DATA = [
-    { 
-        id: 'dna-analyzer', 
-        name: 'DNA Analyzer', 
-        category: 'Sequence Analysis', 
-        description: 'DNA sequence composition, GC content, and sequence statistics.', 
-        badge: 'Coming Soon',
-        icon: 'dna'
-    },
-    { 
+    // Update TOOLS_DATA entry for DNA Analyzer
+{ 
+    id: 'dna-analyzer', 
+    name: 'DNA Analyzer', 
+    category: 'Sequence Analysis', 
+    description: 'Base frequency calculation, GC/AT skew, reverse complement generation, translation, and ORF detection.', 
+    badge: 'Ready', // Changed from Coming Soon
+    icon: 'dna'
+},
+       { 
         id: 'rna-analyzer', 
         name: 'RNA Analyzer', 
         category: 'Sequence Analysis', 
