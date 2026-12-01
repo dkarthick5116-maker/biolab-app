@@ -193,8 +193,7 @@
                         <!-- Populated via JavaScript -->
                     </div>
                 </section>
-
-                <!-- 2. Explore Tools View -->
+                                <!-- 2. Explore Tools View -->
                 <section id="explore" class="view">
                     <div class="page-header">
                         <h1>Explore Tools</h1>
@@ -263,9 +262,9 @@
                         <div class="setting-item">
                             <div>
                                 <h3>Application Version</h3>
-                                <p>BioLab 2.0 Foundation Upgrade</p>
+                                <p>BioLab 2.0 Step 2 DNA Analyzer</p>
                             </div>
-                            <span class="status-badge cyan">v2.0.1 Stable</span>
+                            <span class="status-badge cyan">v2.0.2 Stable</span>
                         </div>
                         <div class="setting-item">
                             <div>
@@ -276,7 +275,8 @@
                         </div>
                     </div>
                 </section>
-                          <!-- DNA Analyzer View -->
+
+                <!-- 7. DNA Analyzer View -->
                 <section id="dna-analyzer" class="view">
                     <div class="page-header flex items-center justify-between mb-6">
                         <div class="flex items-center gap-3">
@@ -307,9 +307,8 @@
                         </div>
                     </div>
 
-                    <!-- Results Workspace (Hidden until run) -->
+                    <!-- Results Workspace -->
                     <div id="dnaResultsWorkspace" class="mt-6 space-y-6" style="display: none;">
-                        <!-- Tabs -->
                         <div class="category-chips">
                             <button class="chip active" onclick="switchDnaTab('overview')">Overview</button>
                             <button class="chip" onclick="switchDnaTab('composition')">Composition</button>
@@ -377,15 +376,15 @@
                         </div>
                     </div>
                 </section>
-                
-                <!-- 7. Tool Placeholder Views (DNA, RNA, Protein, etc.) -->
+
+                <!-- 8. Placeholder View -->
                 <section id="placeholderView" class="view">
                     <div class="placeholder-container">
                         <div class="placeholder-icon-wrap">
                             <i data-lucide="atom" class="w-10 h-10 text-[#19C5D8]"></i>
                         </div>
-                        <h1 id="placeholderTitle">Module Reserved for Step 2</h1>
-                        <p id="placeholderDesc">Biological calculation engines, sequence parsers, and interactive workflows for this domain will be implemented in the upcoming development phase.</p>
+                        <h1 id="placeholderTitle">Module Reserved for Future Development</h1>
+                        <p id="placeholderDesc">Biological calculation engines and interactive workflows for this domain will be implemented soon.</p>
                         <button class="primary-btn mt-6" onclick="switchView('dashboard')">Return to Dashboard</button>
                     </div>
                 </section>
@@ -393,7 +392,6 @@
         </main>
     </div>
 
-    <script src="script.js"></script>
+    <script type="module" src="script.js"></script>
 </body>
 </html>
-                        
