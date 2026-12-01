@@ -1,310 +1,306 @@
 import React, { useState } from 'react';
-import { 
-  LayoutDashboard, 
-  Compass, 
-  Dna, 
-  Binary, 
-  FlaskConical, 
-  GitCompare, 
-  Network, 
-  Cpu, 
-  Atom, 
-  Database, 
-  History, 
-  Bookmark, 
-  Settings, 
-  Search, 
-  Menu, 
-  X, 
-  Star, 
-  ChevronRight, 
-  ExternalLink 
-} from 'lucide-react';
-
-interface ToolItem {
-  id: string;
-  name: string;
-  category: string;
-  description: string;
-  badge: 'Coming Soon' | 'In Development';
-}
-
-const TOOLS_DATA: ToolItem[] = [
-  { id: 'dna-analyzer', name: 'DNA Analyzer', category: 'Sequence Analysis', description: 'Base frequency calculation, GC/AT skew, reverse complement generation, and sequence validation.', badge: 'Coming Soon' },
-  { id: 'rna-analyzer', name: 'RNA Analyzer', category: 'Sequence Analysis', description: 'RNA transcription, secondary structure folding prediction, and codon usage metrics.', badge: 'Coming Soon' },
-  { id: 'protein-analyzer', name: 'Protein Analyzer', category: 'Proteomics', description: 'Molecular weight estimation, isoelectric point (pI), and hydropathy profiling.', badge: 'Coming Soon' },
-  { id: 'sequence-alignment', name: 'Sequence Alignment', category: 'Sequence Comparison', description: 'Pairwise local (Smith-Waterman) and global (Needleman-Wunsch) alignment matrices.', badge: 'Coming Soon' },
-  { id: 'dot-matrix', name: 'Dot Matrix', category: 'Sequence Comparison', description: 'Visual recurrence analysis of repeats, inversions, and sequence similarities.', badge: 'Coming Soon' },
-  { id: 'blast-search', name: 'BLAST Search', category: 'Sequence Comparison', description: 'Heuristic biological sequence comparison engine against local and remote reference catalogs.', badge: 'Coming Soon' },
-];
+import { Menu, X, Dna, Database, Atom, History, Settings, Bookmark, LayoutDashboard, Compass } from 'lucide-react';
+import { parseFastaOrRaw, validateAndCleanDNA, calculateStats, getReverseComplement, transcribeDNA, translateDNA, findORFs, DNAStats, ORFResult } from './utils/dnaEngine';
 
 export default function App() {
-  const [currentRoute, setCurrentRoute] = useState('dashboard');
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [favorites, setFavorites] = useState<string[]>([]);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [activeView, setActiveView] = useState<'dashboard' | 'dna-analyzer'>('dashboard');
+  const [dnaInput, setDnaInput] = useState('');
+  const [activeTab, setActiveTab] = useState<'overview' | 'composition' | 'operations' | 'translation' | 'orfs'>('overview');
+  const [frame, setFrame] = useState(1);
+  const [stats, setStats] = useState<DNAStats | null>(null);
+  const [rcSeq, setRcSeq] = useState('');
+  const [rnaSeq, setRnaSeq] = useState('');
+  const [proteinSeq, setProteinSeq] = useState('');
+  const [orfs, setOrfs] = useState<ORFResult[]>([]);
 
-  const toggleFavorite = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setFavorites(prev => 
-      prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]
-    );
+  const handleAnalyze = () => {
+    const { rawSeq } = parseFastaOrRaw(dnaInput);
+    const validation = validateAndCleanDNA(rawSeq);
+
+    if (!validation.isValid || rawSeq.length === 0) {
+      alert('Please provide a valid DNA sequence.');
+      return;
+    }
+
+    const cleaned = validation.cleaned;
+    setStats(calculateStats(cleaned));
+    setRcSeq(getReverseComplement(cleaned));
+    setRnaSeq(transcribeDNA(cleaned));
+    setProteinSeq(translateDNA(cleaned, frame));
+    setOrfs(findORFs(cleaned));
   };
 
-  const navItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'explore', label: 'Explore Tools', icon: Compass },
-    { id: 'dna', label: 'DNA Tools', icon: Dna },
-    { id: 'rna', label: 'RNA Tools', icon: Binary },
-    { id: 'protein', label: 'Protein Tools', icon: FlaskConical },
-    { id: 'alignment', label: 'Sequence Comparison', icon: GitCompare },
-    { id: 'genomics', label: 'Genomics', icon: Network },
-    { id: 'proteomics', label: 'Proteomics', icon: Cpu },
-    { id: 'molecular', label: 'Molecular Biology', icon: Atom },
-    { id: 'databases', label: 'Biological Databases', icon: Database },
-    { id: 'history', label: 'Analysis History', icon: History },
-    { id: 'favorites', label: 'Favorites', icon: Bookmark },
-    { id: 'settings', label: 'Settings', icon: Settings },
-  ];
+  const handleFrameChange = (newFrame: number) => {
+    setFrame(newFrame);
+    const { rawSeq } = parseFastaOrRaw(dnaInput);
+    const validation = validateAndCleanDNA(rawSeq);
+    if (validation.isValid && rawSeq.length > 0) {
+      setProteinSeq(translateDNA(validation.cleaned, newFrame));
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-[#0B1120] text-[#F1F5F9] flex overflow-x-hidden">
+    <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#0B1120', color: '#F1F5F9', fontFamily: 'sans-serif' }}>
+      {/* Mobile Drawer Overlay */}
+      {sidebarOpen && (
+        <div
+          onClick={() => setSidebarOpen(false)}
+          style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.6)', zIndex: 90 }}
+        />
+      )}
+
       {/* Sidebar */}
-      <aside className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#111C2E] border-r border-[#1E293B] transform transition-transform duration-200 ease-in-out ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}>
-        <div className="h-16 flex items-center px-6 border-b border-[#1E293B] gap-3">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-[#19C5D8] to-[#8B7CFF] flex items-center justify-center font-bold text-[#0B1120]">
-            B2
+      <aside
+        style={{
+          width: '260px',
+          backgroundColor: '#0F1929',
+          borderRight: '1px solid #1E293B',
+          position: 'fixed',
+          top: 0,
+          bottom: 0,
+          left: 0,
+          zIndex: 100,
+          transform: sidebarOpen ? 'translateX(0)' : 'translateX(-100%)',
+          transition: 'transform 0.3s ease',
+        }}
+        className="sidebar-responsive"
+      >
+        <div style={{ height: '64px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px', borderBottom: '1px solid #1E293B' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: 'linear-gradient(135deg, #19C5D8, #8B7CFF)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#0B1120', fontWeight: 'bold' }}>
+              B2
+            </div>
+            <span style={{ fontWeight: 'bold', fontSize: '1.1rem' }}>BioLab <span style={{ color: '#19C5D8' }}>2.0</span></span>
           </div>
-          <span className="font-bold text-lg tracking-wide text-[#F1F5F9]">BioLab <span className="text-[#19C5D8]">2.0</span></span>
+          <button onClick={() => setSidebarOpen(false)} style={{ background: 'none', border: 'none', color: '#94A3B8', cursor: 'pointer' }}>
+            <X size={20} />
+          </button>
         </div>
-        <nav className="p-4 space-y-1 overflow-y-auto h-[calc(100vh-4rem)]">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = currentRoute === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => {
-                  setCurrentRoute(item.id);
-                  setIsSidebarOpen(false);
-                }}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                  isActive 
-                    ? 'bg-[#162338] text-[#19C5D8] border-l-2 border-[#19C5D8]' 
-                    : 'text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#162338]/50'
-                }`}
-              >
-                <Icon className={`w-4 h-4 ${isActive ? 'text-[#19C5D8]' : 'text-[#94A3B8]'}`} />
-                {item.label}
-              </button>
-            );
-          })}
+
+        <nav style={{ padding: '16px 12px' }}>
+          <div style={{ fontSize: '0.75rem', color: '#94A3B8', textTransform: 'uppercase', padding: '8px 12px' }}>Overview</div>
+          <button
+            onClick={() => { setActiveView('dashboard'); setSidebarOpen(false); }}
+            style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 12px', background: activeView === 'dashboard' ? '#162338' : 'none', color: activeView === 'dashboard' ? '#19C5D8' : '#94A3B8', border: 'none', borderRadius: '6px', textAlign: 'left', cursor: 'pointer', marginBottom: '4px' }}
+          >
+            <LayoutDashboard size={16} /> Dashboard
+          </button>
+          <button
+            onClick={() => { setActiveView('dna-analyzer'); setSidebarOpen(false); }}
+            style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 12px', background: activeView === 'dna-analyzer' ? '#162338' : 'none', color: activeView === 'dna-analyzer' ? '#19C5D8' : '#94A3B8', border: 'none', borderRadius: '6px', textAlign: 'left', cursor: 'pointer', marginBottom: '4px' }}
+          >
+            <Dna size={16} /> DNA Analyzer
+          </button>
         </nav>
       </aside>
 
-      {/* Main Content Wrapper */}
-      <div className={`flex-1 flex flex-col transition-all duration-200 ${isSidebarOpen ? 'lg:ml-64' : 'ml-0'}`}>
+      {/* Main Container */}
+      <main style={{ flex: 1, display: 'flex', flexDirection: 'column', width: '100%' }}>
         {/* Topbar */}
-        <header className="h-16 bg-[#111C2E] border-b border-[#1E293B] px-6 flex items-center justify-between sticky top-0 z-40">
-          <div className="flex items-center gap-4">
-            <button 
-              onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-              className="text-[#94A3B8] hover:text-[#F1F5F9] focus:outline-none"
+        <header style={{ height: '64px', backgroundColor: '#111C2E', borderBottom: '1px solid #1E293B', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px', position: 'sticky', top: 0, zIndex: 80 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <button
+              onClick={() => setSidebarOpen(true)}
+              style={{ background: 'none', border: 'none', color: '#F1F5F9', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
             >
-              <Menu className="w-5 h-5" />
+              <Menu size={24} />
             </button>
-            <div className="relative w-64 md:w-96">
-              <Search className="absolute left-3 top-2.5 w-4 h-4 text-[#94A3B8]" />
-              <input 
-                type="text"
-                placeholder="Search biological tools, databases, sequences..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-[#162338] border border-[#1E293B] rounded-lg pl-9 pr-4 py-2 text-sm text-[#F1F5F9] placeholder-[#94A3B8] focus:outline-none focus:border-[#19C5D8]"
-              />
-            </div>
+            <span style={{ fontSize: '0.9rem', color: '#94A3B8' }}>Bioinformatics Workstation</span>
           </div>
-          <div className="flex items-center gap-3">
-            <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-[#162338] text-[#27C98B] border border-[#1E293B]">
-              Engine Ready
-            </span>
-          </div>
+          <span style={{ fontSize: '0.75rem', backgroundColor: '#162338', border: '1px solid #1E293B', color: '#27C98B', padding: '4px 10px', borderRadius: '12px' }}>
+            ● Engine Ready
+          </span>
         </header>
 
-        {/* View Router / Content Area */}
-        <main className="flex-1 p-6 md:p-8 max-w-7xl w-full mx-auto">
-          {currentRoute === 'dashboard' && (
-            <div className="space-y-8">
-              {/* Welcome Banner */}
-              <div className="bg-[#162338] border border-[#1E293B] rounded-2xl p-6 md:p-8 relative overflow-hidden">
-                <div className="absolute right-0 top-0 w-96 h-96 bg-[#19C5D8]/5 rounded-full blur-3xl pointer-events-none" />
-                <h1 className="text-2xl md:text-3xl font-bold text-[#F1F5F9] mb-2">Welcome to BioLab 2.0</h1>
-                <p className="text-[#94A3B8] max-w-2xl text-sm md:text-base">
-                  Your intelligent workspace for biological sequence analysis, database exploration, and scientific discovery.
-                </p>
+        {/* Content Body */}
+        <div style={{ padding: '24px', maxWidth: '1200px', width: '100%', margin: '0 auto', boxSizing: 'border-box' }}>
+          {activeView === 'dashboard' ? (
+            <div>
+              <div style={{ backgroundColor: '#162338', border: '1px solid #1E293B', borderRadius: '12px', padding: '24px', marginBottom: '24px' }}>
+                <h1 style={{ margin: '0 0 8px 0', fontSize: '1.5rem' }}>Welcome to BioLab 2.0</h1>
+                <p style={{ margin: 0, color: '#94A3B8' }}>Your intelligent workspace for biological sequence analysis and discovery.</p>
               </div>
 
-              {/* Quick Access Tools */}
-              <div>
-                <h2 className="text-lg font-semibold text-[#F1F5F9] mb-4">Quick Access Tools</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {TOOLS_DATA.map((tool) => (
-                    <div 
-                      key={tool.id}
-                      onClick={() => setCurrentRoute('explore')}
-                      className="bg-[#162338] border border-[#1E293B] rounded-xl p-5 hover:border-[#19C5D8]/50 transition-all cursor-pointer group flex flex-col justify-between"
-                    >
-                      <div>
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="text-xs font-semibold px-2 py-0.5 rounded bg-[#111C2E] text-[#19C5D8]">
-                            {tool.category}
-                          </span>
-                          <button 
-                            onClick={(e) => toggleFavorite(tool.id, e)}
-                            className="text-[#94A3B8] hover:text-[#F4B860]"
-                          >
-                            <Star className={`w-4 h-4 ${favorites.includes(tool.id) ? 'fill-[#F4B860] text-[#F4B860]' : ''}`} />
-                          </button>
+              <h2 style={{ fontSize: '1.1rem', marginBottom: '16px' }}>Quick Access Tools</h2>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '16px' }}>
+                <div
+                  onClick={() => setActiveView('dna-analyzer')}
+                  style={{ backgroundColor: '#162338', border: '1px solid #1E293B', borderRadius: '12px', padding: '16px', cursor: 'pointer' }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                    <Dna size={24} color="#19C5D8" />
+                    <span style={{ fontSize: '0.75rem', color: '#27C98B', backgroundColor: 'rgba(39, 201, 139, 0.1)', padding: '2px 8px', borderRadius: '4px' }}>Ready</span>
+                  </div>
+                  <h3 style={{ margin: '0 0 6px 0', fontSize: '1rem' }}>DNA Analyzer</h3>
+                  <p style={{ margin: 0, color: '#94A3B8', fontSize: '0.85rem' }}>Base composition, reverse complement, translation, and ORF detection.</p>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                <div>
+                  <h1 style={{ margin: '0 0 4px 0', fontSize: '1.4rem' }}>DNA Sequence Analyzer</h1>
+                  <p style={{ margin: 0, color: '#94A3B8', fontSize: '0.85rem' }}>Analyze nucleotide composition and open reading frames.</p>
+                </div>
+                <button
+                  onClick={() => setActiveView('dashboard')}
+                  style={{ backgroundColor: '#162338', border: '1px solid #1E293B', color: '#F1F5F9', padding: '6px 12px', borderRadius: '6px', cursor: 'pointer', fontSize: '0.8rem' }}
+                >
+                  ← Back
+                </button>
+              </div>
+
+              {/* Input Area */}
+              <div style={{ backgroundColor: '#162338', border: '1px solid #1E293B', borderRadius: '12px', padding: '16px', marginBottom: '20px' }}>
+                <textarea
+                  rows={4}
+                  value={dnaInput}
+                  onChange={(e) => setDnaInput(e.target.value)}
+                  placeholder="Paste FASTA or raw sequence (e.g. ATGGCCATTGTA)..."
+                  style={{ width: '100%', backgroundColor: '#0B1120', border: '1px solid #1E293B', borderRadius: '8px', padding: '10px', color: '#F1F5F9', boxSizing: 'border-box', outline: 'none' }}
+                />
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '12px' }}>
+                  <button
+                    onClick={() => setDnaInput('>Sample\nATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG')}
+                    style={{ background: 'none', border: 'none', color: '#19C5D8', cursor: 'pointer', fontSize: '0.8rem' }}
+                  >
+                    Load Sample
+                  </button>
+                  <button
+                    onClick={handleAnalyze}
+                    style={{ backgroundColor: '#19C5D8', color: '#0B1120', border: 'none', borderRadius: '6px', padding: '8px 16px', fontWeight: 'bold', cursor: 'pointer' }}
+                  >
+                    Analyze DNA
+                  </button>
+                </div>
+              </div>
+
+              {/* Stats & Tabs */}
+              {stats && (
+                <div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', marginBottom: '20px' }}>
+                    <div style={{ backgroundColor: '#162338', border: '1px solid #1E293B', padding: '16px', borderRadius: '8px' }}>
+                      <span style={{ fontSize: '0.8rem', color: '#94A3B8' }}>Length</span>
+                      <div style={{ fontSize: '1.4rem', fontWeight: 'bold', color: '#19C5D8' }}>{stats.length} bp</div>
+                    </div>
+                    <div style={{ backgroundColor: '#162338', border: '1px solid #1E293B', padding: '16px', borderRadius: '8px' }}>
+                      <span style={{ fontSize: '0.8rem', color: '#94A3B8' }}>GC Content</span>
+                      <div style={{ fontSize: '1.4rem', fontWeight: 'bold', color: '#8B7CFF' }}>{stats.gcPercent}%</div>
+                    </div>
+                    <div style={{ backgroundColor: '#162338', border: '1px solid #1E293B', padding: '16px', borderRadius: '8px' }}>
+                      <span style={{ fontSize: '0.8rem', color: '#94A3B8' }}>AT Content</span>
+                      <div style={{ fontSize: '1.4rem', fontWeight: 'bold', color: '#27C98B' }}>{stats.atPercent}%</div>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', overflowX: 'auto' }}>
+                    {(['overview', 'composition', 'operations', 'translation', 'orfs'] as const).map((tab) => (
+                      <button
+                        key={tab}
+                        onClick={() => setActiveTab(tab)}
+                        style={{
+                          backgroundColor: activeTab === tab ? '#19C5D8' : '#162338',
+                          color: activeTab === tab ? '#0B1120' : '#F1F5F9',
+                          border: '1px solid #1E293B',
+                          borderRadius: '6px',
+                          padding: '6px 14px',
+                          fontSize: '0.8rem',
+                          cursor: 'pointer',
+                          textTransform: 'capitalize'
+                        }}
+                      >
+                        {tab}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div style={{ backgroundColor: '#162338', border: '1px solid #1E293B', borderRadius: '12px', padding: '16px' }}>
+                    {activeTab === 'composition' && (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.9rem' }}>
+                        <div>A: {stats.counts.A} ({stats.percentages.A}%)</div>
+                        <div>T: {stats.counts.T} ({stats.percentages.T}%)</div>
+                        <div>G: {stats.counts.G} ({stats.percentages.G}%)</div>
+                        <div>C: {stats.counts.C} ({stats.percentages.C}%)</div>
+                        <div>Ambiguous: {stats.counts.Ambiguous} ({stats.percentages.Ambiguous}%)</div>
+                      </div>
+                    )}
+
+                    {activeTab === 'operations' && (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                        <div>
+                          <div style={{ fontSize: '0.85rem', color: '#94A3B8' }}>Reverse Complement:</div>
+                          <pre style={{ backgroundColor: '#0B1120', padding: '8px', borderRadius: '6px', overflowX: 'auto', fontSize: '0.8rem' }}>{rcSeq}</pre>
                         </div>
-                        <h3 className="text-base font-medium text-[#F1F5F9] group-hover:text-[#19C5D8] transition-colors mb-1">
-                          {tool.name}
-                        </h3>
-                        <p className="text-xs text-[#94A3B8] line-clamp-2">
-                          {tool.description}
-                        </p>
+                        <div>
+                          <div style={{ fontSize: '0.85rem', color: '#94A3B8' }}>Transcription (RNA):</div>
+                          <pre style={{ backgroundColor: '#0B1120', padding: '8px', borderRadius: '6px', overflowX: 'auto', fontSize: '0.8rem' }}>{rnaSeq}</pre>
+                        </div>
                       </div>
-                      <div className="mt-4 flex items-center justify-between pt-3 border-t border-[#1E293B]/50 text-xs text-[#94A3B8]">
-                        <span className="text-[#F4B860]">{tool.badge}</span>
-                        <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform text-[#19C5D8]" />
+                    )}
+
+                    {activeTab === 'translation' && (
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                          <span style={{ fontSize: '0.85rem', color: '#94A3B8' }}>Reading Frame:</span>
+                          <select
+                            value={frame}
+                            onChange={(e) => handleFrameChange(Number(e.target.value))}
+                            style={{ backgroundColor: '#0B1120', color: '#F1F5F9', border: '1px solid #1E293B', padding: '4px', borderRadius: '4px' }}
+                          >
+                            <option value={1}>+1</option>
+                            <option value={2}>+2</option>
+                            <option value={3}>+3</option>
+                          </select>
+                        </div>
+                        <pre style={{ backgroundColor: '#0B1120', padding: '8px', borderRadius: '6px', overflowX: 'auto', fontSize: '0.8rem' }}>{proteinSeq}</pre>
                       </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+                    )}
 
-              {/* Recent Activity Empty State */}
-              <div className="bg-[#162338] border border-[#1E293B] rounded-xl p-8 text-center">
-                <History className="w-8 h-8 text-[#94A3B8] mx-auto mb-3 opacity-50" />
-                <h3 className="text-sm font-medium text-[#F1F5F9] mb-1">Recent Activity</h3>
-                <p className="text-xs text-[#94A3B8]">No analyses yet. Your completed analyses will appear here.</p>
-              </div>
-            </div>
-          )}
+                    {activeTab === 'orfs' && (
+                      <div>
+                        {orfs.length === 0 ? (
+                          <div style={{ color: '#94A3B8', fontSize: '0.9rem' }}>No ORFs found meeting criteria.</div>
+                        ) : (
+                          <div style={{ overflowX: 'auto' }}>
+                            <table style={{ width: '100%', textAlign: 'left', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
+                              <thead>
+                                <tr style={{ borderBottom: '1px solid #1E293B', color: '#94A3B8' }}>
+                                  <th style={{ padding: '6px' }}>Frame</th>
+                                  <th style={{ padding: '6px' }}>Start</th>
+                                  <th style={{ padding: '6px' }}>End</th>
+                                  <th style={{ padding: '6px' }}>Length</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {orfs.map((o, idx) => (
+                                  <tr key={idx} style={{ borderBottom: '1px solid #1E293B' }}>
+                                    <td style={{ padding: '6px' }}>+{o.frame}</td>
+                                    <td style={{ padding: '6px' }}>{o.start}</td>
+                                    <td style={{ padding: '6px' }}>{o.end}</td>
+                                    <td style={{ padding: '6px' }}>{o.length} bp</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
+                      </div>
+                    )}
 
-          {currentRoute === 'explore' && (
-            <div className="space-y-6">
-              <div>
-                <h1 className="text-2xl font-bold text-[#F1F5F9] mb-1">Explore Tools</h1>
-                <p className="text-sm text-[#94A3B8]">Browse available bioinformatics modules and pipeline utilities.</p>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {TOOLS_DATA.filter(t => t.name.toLowerCase().includes(searchQuery.toLowerCase()) || t.description.toLowerCase().includes(searchQuery.toLowerCase())).map((tool) => (
-                  <div key={tool.id} className="bg-[#162338] border border-[#1E293B] rounded-xl p-5 flex flex-col justify-between">
-                    <div>
-                      <span className="text-xs font-semibold px-2 py-0.5 rounded bg-[#111C2E] text-[#19C5D8]">{tool.category}</span>
-                      <h3 className="text-base font-medium text-[#F1F5F9] mt-2 mb-1">{tool.name}</h3>
-                      <p className="text-xs text-[#94A3B8]">{tool.description}</p>
-                    </div>
-                    <div className="mt-4 pt-3 border-t border-[#1E293B]/50 flex justify-between items-center text-xs text-[#94A3B8]">
-                      <span>Status: <strong className="text-[#F4B860]">{tool.badge}</strong></span>
-                    </div>
+                    {activeTab === 'overview' && (
+                      <div style={{ color: '#94A3B8', fontSize: '0.9rem' }}>
+                        Sequence verified and parsed. Switch to other tabs to view nucleotide composition, reverse complement, transcription, or open reading frames.
+                      </div>
+                    )}
                   </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {currentRoute === 'databases' && (
-            <div className="space-y-6">
-              <div>
-                <h1 className="text-2xl font-bold text-[#F1F5F9] mb-1">Biological Databases</h1>
-                <p className="text-sm text-[#94A3B8]">External repository status and connectivity registry.</p>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {[
-                  { name: 'NCBI', desc: 'National Center for Biotechnology Information Entrez API', status: 'Integration planned' },
-                  { name: 'UniProt', desc: 'Universal Protein Resource functional catalog', status: 'Integration planned' },
-                  { name: 'EMBL-EBI', desc: 'European Bioinformatics Institute programmatic tools', status: 'Integration planned' },
-                  { name: 'Ensembl', desc: 'Vertebrate genome annotation and variation data service', status: 'Integration planned' },
-                  { name: 'PDB', desc: 'Protein Data Bank 3D macromolecular structures', status: 'Not connected' },
-                  { name: 'KEGG', desc: 'Kyoto Encyclopedia of Genes and Genomes pathway sets', status: 'Not connected' },
-                ].map((db, idx) => (
-                  <div key={idx} className="bg-[#162338] border border-[#1E293B] rounded-xl p-5 flex justify-between items-center">
-                    <div>
-                      <h3 className="font-medium text-[#F1F5F9]">{db.name}</h3>
-                      <p className="text-xs text-[#94A3B8] mt-0.5">{db.desc}</p>
-                    </div>
-                    <span className="px-2.5 py-1 rounded text-xs font-medium bg-[#111C2E] text-[#F4B860] border border-[#1E293B] whitespace-nowrap">
-                      {db.status}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {currentRoute === 'history' && (
-            <div className="bg-[#162338] border border-[#1E293B] rounded-xl p-12 text-center max-w-xl mx-auto mt-12">
-              <History className="w-10 h-10 text-[#94A3B8] mx-auto mb-3 opacity-50" />
-              <h2 className="text-base font-semibold text-[#F1F5F9] mb-1">Analysis History</h2>
-              <p className="text-xs text-[#94A3B8]">No analyses yet. Your completed analyses will appear here.</p>
-            </div>
-          )}
-
-          {currentRoute === 'favorites' && (
-            <div className="space-y-6">
-              <div>
-                <h1 className="text-2xl font-bold text-[#F1F5F9] mb-1">Favorites</h1>
-                <p className="text-sm text-[#94A3B8]">Your bookmarked bioinformatics tools.</p>
-              </div>
-              {favorites.length === 0 ? (
-                <div className="bg-[#162338] border border-[#1E293B] rounded-xl p-12 text-center max-w-xl mx-auto">
-                  <Bookmark className="w-10 h-10 text-[#94A3B8] mx-auto mb-3 opacity-50" />
-                  <p className="text-xs text-[#94A3B8]">No favorites pinned yet. Click the star icon on any tool card to bookmark it.</p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {TOOLS_DATA.filter(t => favorites.includes(t.id)).map((tool) => (
-                    <div key={tool.id} className="bg-[#162338] border border-[#1E293B] rounded-xl p-5">
-                      <h3 className="font-medium text-[#F1F5F9] mb-1">{tool.name}</h3>
-                      <p className="text-xs text-[#94A3B8]">{tool.description}</p>
-                    </div>
-                  ))}
                 </div>
               )}
             </div>
           )}
-
-          {currentRoute === 'settings' && (
-            <div className="space-y-6 max-w-2xl">
-              <div>
-                <h1 className="text-2xl font-bold text-[#F1F5F9] mb-1">Settings</h1>
-                <p className="text-sm text-[#94A3B8]">Configure workspace preferences and local environment parameters.</p>
-              </div>
-              <div className="bg-[#162338] border border-[#1E293B] rounded-xl p-6 space-y-4">
-                <div>
-                  <h3 className="text-sm font-medium text-[#F1F5F9]">Application Version</h3>
-                  <p className="text-xs text-[#94A3B8] mt-0.5">BioLab 2.0 Foundation (Step 1)</p>
-                </div>
-                <div className="pt-4 border-t border-[#1E293B]">
-                  <h3 className="text-sm font-medium text-[#F1F5F9]">Execution Mode</h3>
-                  <p className="text-xs text-[#94A3B8] mt-0.5">Client-side React 18 + Vite + Tailwind CSS</p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {['dna', 'rna', 'protein', 'alignment', 'genomics', 'proteomics', 'molecular'].includes(currentRoute) && (
-            <div className="bg-[#162338] border border-[#1E293B] rounded-xl p-12 text-center max-w-xl mx-auto mt-12">
-              <Atom className="w-10 h-10 text-[#19C5D8] mx-auto mb-3 animate-pulse" />
-              <h2 className="text-lg font-semibold text-[#F1F5F9] mb-2">Module Reserved for Step 2</h2>
-              <p className="text-xs text-[#94A3B8]">
-                Biological calculation engines, sequence parsers, and interactive workflows for this domain will be implemented in the upcoming development phase.
-              </p>
-            </div>
-          )}
-        </main>
-      </div>
+        </div>
+      </main>
     </div>
   );
-      }
+                        }
