@@ -69,9 +69,9 @@ const TOOLS_CATALOG: ToolDefinition[] = [
     description: 'RNA secondary structure predictions, GC/AU profiles, and codon usage calculation.',
     category: 'Sequence Analysis',
     icon: FileCode,
-    status: 'In Development',
-    badgeColor: '#8B7CFF',
-    isAvailable: false,
+    status: 'Ready',
+    badgeColor: '#27C98B',
+    isAvailable: true,
   },
   {
     id: 'protein-analyzer',
