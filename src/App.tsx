@@ -1,10 +1,11 @@
-import  { useState } from 'react';
+import { useState } from 'react';
 import { Menu, X, Dna, LayoutDashboard } from 'lucide-react';
+import Dashboard from './components/Dashboard';
 import { parseFastaOrRaw, validateAndCleanDNA, calculateStats, getReverseComplement, transcribeDNA, translateDNA, findORFs, DNAStats, ORFResult } from './utils/dnaEngine';
 
 export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [activeView, setActiveView] = useState<'dashboard' | 'dna-analyzer'>('dashboard');
+  const [activeView, setActiveView] = useState<string>('dashboard');
   const [dnaInput, setDnaInput] = useState('');
   const [activeTab, setActiveTab] = useState<'overview' | 'composition' | 'operations' | 'translation' | 'orfs'>('overview');
   const [frame, setFrame] = useState(1);
@@ -13,6 +14,13 @@ export default function App() {
   const [rnaSeq, setRnaSeq] = useState('');
   const [proteinSeq, setProteinSeq] = useState('');
   const [orfs, setOrfs] = useState<ORFResult[]>([]);
+  const [favorites, setFavorites] = useState<string[]>(['dna-analyzer']);
+
+  const handleToggleFavorite = (toolId: string) => {
+    setFavorites(prev =>
+      prev.includes(toolId) ? prev.filter(id => id !== toolId) : [...prev, toolId]
+    );
+  };
 
   const handleAnalyze = () => {
     const { rawSeq } = parseFastaOrRaw(dnaInput);
@@ -110,27 +118,11 @@ export default function App() {
 
         <div style={{ padding: '24px', maxWidth: '1200px', width: '100%', margin: '0 auto', boxSizing: 'border-box' }}>
           {activeView === 'dashboard' ? (
-            <div>
-              <div style={{ backgroundColor: '#162338', border: '1px solid #1E293B', borderRadius: '12px', padding: '24px', marginBottom: '24px' }}>
-                <h1 style={{ margin: '0 0 8px 0', fontSize: '1.5rem' }}>Welcome to BioLab 2.0</h1>
-                <p style={{ margin: 0, color: '#94A3B8' }}>Your intelligent workspace for biological sequence analysis and discovery.</p>
-              </div>
-
-              <h2 style={{ fontSize: '1.1rem', marginBottom: '16px' }}>Quick Access Tools</h2>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '16px' }}>
-                <div
-                  onClick={() => setActiveView('dna-analyzer')}
-                  style={{ backgroundColor: '#162338', border: '1px solid #1E293B', borderRadius: '12px', padding: '16px', cursor: 'pointer' }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                    <Dna size={24} color="#19C5D8" />
-                    <span style={{ fontSize: '0.75rem', color: '#27C98B', backgroundColor: 'rgba(39, 201, 139, 0.1)', padding: '2px 8px', borderRadius: '4px' }}>Ready</span>
-                  </div>
-                  <h3 style={{ margin: '0 0 6px 0', fontSize: '1rem' }}>DNA Analyzer</h3>
-                  <p style={{ margin: 0, color: '#94A3B8', fontSize: '0.85rem' }}>Base composition, reverse complement, translation, and ORF detection.</p>
-                </div>
-              </div>
-            </div>
+            <Dashboard
+              onNavigate={(viewId) => setActiveView(viewId)}
+              favoriteToolIds={favorites}
+              onToggleFavorite={handleToggleFavorite}
+            />
           ) : (
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
@@ -295,5 +287,5 @@ export default function App() {
       </main>
     </div>
   );
-                         }
-                       
+          }
+                  
