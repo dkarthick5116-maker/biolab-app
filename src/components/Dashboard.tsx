@@ -1,4 +1,22 @@
 import { useState, useMemo } from 'react';
+import {
+  Dna,
+  FileCode,
+  Activity,
+  Compass,
+  Search,
+  Globe,
+  Database,
+  Star,
+  Clock,
+  ArrowRight,
+  ExternalLink,
+  ChevronRight,
+  Sparkles,
+  FlaskConical,
+  Binary
+} from 'lucide-react';
+
 export interface RecentActivityItem {
   id: string;
   toolName: string;
@@ -156,7 +174,8 @@ const ANALYSIS_CATEGORIES = [
   'Proteomics',
   'Molecular Biology'
 ] as const;
-    export default function Dashboard({
+
+export default function Dashboard({
   onNavigate,
   recentActivities = [],
   favoriteToolIds = [],
@@ -165,7 +184,6 @@ const ANALYSIS_CATEGORIES = [
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
 
-  // Filter tools by category and search term
   const filteredTools = useMemo(() => {
     return TOOLS_CATALOG.filter((tool) => {
       const matchesCategory = selectedCategory === 'All' || tool.category === selectedCategory;
@@ -209,7 +227,6 @@ const ANALYSIS_CATEGORIES = [
           </p>
         </div>
 
-        {/* Ambient Scientific Glow Accent */}
         <div
           style={{
             position: 'absolute',
@@ -248,7 +265,6 @@ const ANALYSIS_CATEGORIES = [
             />
           </div>
 
-          {/* Category Chips */}
           <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '4px', maxWidth: '100%' }}>
             {ANALYSIS_CATEGORIES.map((category) => {
               const isActive = selectedCategory === category;
@@ -276,7 +292,8 @@ const ANALYSIS_CATEGORIES = [
           </div>
         </div>
       </section>
-                  {/* 3. Quick Access Tool Cards */}
+
+      {/* 3. Quick Access Tool Cards */}
       <section>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
           <h2 style={{ fontSize: '1.1rem', fontWeight: 600, color: '#F1F5F9', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -413,7 +430,8 @@ const ANALYSIS_CATEGORIES = [
           </div>
         )}
       </section>
-            {/* 5. Database Resources Section */}
+
+      {/* 5. Database Resources Section */}
       <section>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
           <h2 style={{ fontSize: '1.1rem', fontWeight: 600, color: '#F1F5F9', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -516,4 +534,4 @@ const ANALYSIS_CATEGORIES = [
 
     </div>
   );
-    }
+}
