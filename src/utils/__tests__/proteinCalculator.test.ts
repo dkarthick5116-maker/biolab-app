@@ -1,10 +1,9 @@
-// src/utils/__tests__/proteinCalculator.test.ts
+//src/utils/__tests__/proteinCalculator.test.ts
 import {
   validateProteinSequence,
   calculateMolecularWeight,
   calculateIsoelectricPoint,
   calculateGRAVY,
-  calculateAliphaticIndex,
   calculateExtinctionCoefficients,
 } from '../proteinCalculator';
 
