@@ -1,7 +1,9 @@
+// src/App.tsx
 import { useState } from 'react';
-import { Menu, X, Dna, LayoutDashboard, FileCode } from 'lucide-react';
+import { Menu, X, Dna, LayoutDashboard, FileCode, Beaker } from 'lucide-react';
 import Dashboard, { RecentActivityItem } from './components/Dashboard';
 import RNAAnalyzer from './components/RNAAnalyzer';
+import { ProteinAnalyzer } from './components/ProteinAnalyzer';
 import { parseFastaOrRaw, validateAndCleanDNA, calculateStats, getReverseComplement, transcribeDNA, translateDNA, findORFs, DNAStats, ORFResult } from './utils/dnaEngine';
 
 export default function App() {
@@ -15,7 +17,7 @@ export default function App() {
   const [rnaSeq, setRnaSeq] = useState('');
   const [proteinSeq, setProteinSeq] = useState('');
   const [orfs, setOrfs] = useState<ORFResult[]>([]);
-  const [favorites, setFavorites] = useState<string[]>(['dna-analyzer', 'rna-analyzer']);
+  const [favorites, setFavorites] = useState<string[]>(['dna-analyzer', 'rna-analyzer', 'protein-analyzer']);
   const [activities, setActivities] = useState<RecentActivityItem[]>([]);
 
   const handleRecordActivity = (act: { toolName: string; description: string; viewId: string }) => {
@@ -125,6 +127,12 @@ export default function App() {
           >
             <FileCode size={16} /> RNA Analyzer
           </button>
+          <button
+            onClick={() => { setActiveView('protein-analyzer'); setSidebarOpen(false); }}
+            style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 12px', background: activeView === 'protein-analyzer' ? '#162338' : 'none', color: activeView === 'protein-analyzer' ? '#F472B6' : '#94A3B8', border: 'none', borderRadius: '6px', textAlign: 'left', cursor: 'pointer', marginBottom: '4px' }}
+          >
+            <Beaker size={16} /> Protein Analyzer
+          </button>
         </nav>
       </aside>
 
@@ -160,6 +168,12 @@ export default function App() {
             <RNAAnalyzer
               onBack={() => setActiveView('dashboard')}
               onRecordActivity={handleRecordActivity}
+            />
+          )}
+
+          {activeView === 'protein-analyzer' && (
+            <ProteinAnalyzer
+              onBack={() => setActiveView('dashboard')}
             />
           )}
 
@@ -327,4 +341,4 @@ export default function App() {
       </main>
     </div>
   );
-                  }
+                              }
