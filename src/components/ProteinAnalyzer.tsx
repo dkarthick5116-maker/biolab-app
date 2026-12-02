@@ -9,7 +9,7 @@ import {
   calculateExtinctionCoefficients,
   calculateHydropathyProfile,
   STANDARD_AA,
-  KYTE_DOOLITTLE,
+  
 } from '../utils/proteinCalculator';
 
 interface ProteinAnalyzerProps {
