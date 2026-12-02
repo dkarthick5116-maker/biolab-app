@@ -79,9 +79,9 @@ const TOOLS_CATALOG: ToolDefinition[] = [
     description: 'Isoelectric point (pI), molecular weight, extinction coefficient, and hydrophobicity.',
     category: 'Proteomics',
     icon: Activity,
-    status: 'In Development',
-    badgeColor: '#8B7CFF',
-    isAvailable: false,
+    status: 'Ready',
+    badgeColor: '#F472B6',
+    isAvailable: true,
   },
   {
     id: 'sequence-alignment',
