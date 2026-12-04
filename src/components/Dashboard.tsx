@@ -89,9 +89,9 @@ const TOOLS_CATALOG: ToolDefinition[] = [
     description: 'Pairwise Needleman-Wunsch global and Smith-Waterman local alignment engines.',
     category: 'Sequence Comparison',
     icon: Compass,
-    status: 'Planned',
-    badgeColor: '#94A3B8',
-    isAvailable: false,
+    status: 'Ready',
+    badgeColor: '#38BDF8',
+    isAvailable: true,
   },
   {
     id: 'blast-search',
