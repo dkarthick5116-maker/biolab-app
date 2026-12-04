@@ -1,9 +1,10 @@
-// src/App.tsx
+// src/App.tsx (Part 1 of 2)
 import { useState } from 'react';
-import { Menu, X, Dna, LayoutDashboard, FileCode, Beaker } from 'lucide-react';
+import { Menu, X, Dna, LayoutDashboard, FileCode, Beaker, GitCompare } from 'lucide-react';
 import Dashboard, { RecentActivityItem } from './components/Dashboard';
 import RNAAnalyzer from './components/RNAAnalyzer';
 import { ProteinAnalyzer } from './components/ProteinAnalyzer';
+import { SequenceComparison } from './components/SequenceComparison';
 import { parseFastaOrRaw, validateAndCleanDNA, calculateStats, getReverseComplement, transcribeDNA, translateDNA, findORFs, DNAStats, ORFResult } from './utils/dnaEngine';
 
 export default function App() {
@@ -17,7 +18,7 @@ export default function App() {
   const [rnaSeq, setRnaSeq] = useState('');
   const [proteinSeq, setProteinSeq] = useState('');
   const [orfs, setOrfs] = useState<ORFResult[]>([]);
-  const [favorites, setFavorites] = useState<string[]>(['dna-analyzer', 'rna-analyzer', 'protein-analyzer']);
+  const [favorites, setFavorites] = useState<string[]>(['dna-analyzer', 'rna-analyzer', 'protein-analyzer', 'sequence-comparison']);
   const [activities, setActivities] = useState<RecentActivityItem[]>([]);
 
   const handleRecordActivity = (act: { toolName: string; description: string; viewId: string }) => {
@@ -68,7 +69,7 @@ export default function App() {
       setProteinSeq(translateDNA(validation.cleaned, newFrame));
     }
   };
-
+  // src/App.tsx (Part 2 of 2)
   return (
     <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#0B1120', color: '#F1F5F9', fontFamily: 'sans-serif' }}>
       {sidebarOpen && (
@@ -133,6 +134,12 @@ export default function App() {
           >
             <Beaker size={16} /> Protein Analyzer
           </button>
+          <button
+            onClick={() => { setActiveView('sequence-comparison'); setSidebarOpen(false); }}
+            style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 12px', background: activeView === 'sequence-comparison' ? '#162338' : 'none', color: activeView === 'sequence-comparison' ? '#38BDF8' : '#94A3B8', border: 'none', borderRadius: '6px', textAlign: 'left', cursor: 'pointer', marginBottom: '4px' }}
+          >
+            <GitCompare size={16} /> Sequence Comparison
+          </button>
         </nav>
       </aside>
 
@@ -173,6 +180,12 @@ export default function App() {
 
           {activeView === 'protein-analyzer' && (
             <ProteinAnalyzer
+              onBack={() => setActiveView('dashboard')}
+            />
+          )}
+
+          {activeView === 'sequence-comparison' && (
+            <SequenceComparison
               onBack={() => setActiveView('dashboard')}
             />
           )}
@@ -341,4 +354,5 @@ export default function App() {
       </main>
     </div>
   );
-                              }
+            }
+                
