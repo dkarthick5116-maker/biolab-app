@@ -187,7 +187,9 @@ export const SequenceComparison: React.FC<SequenceComparisonProps> = ({ onBack }
         <div style={{ background: '#0F172A', border: '1px solid #1E293B', borderRadius: '12px', padding: '16px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
             <strong>Sequence 1 ({parsed1.header || 'Unnamed'})</strong>
-            <span style={{ fontSize: '12px', color: '#94A3B8' }}>{val1.cleaned.length} bp/aa</span>
+            <span style={{ fontSize: '12px', color: '#94A3B8' }}>
+              {val1.cleaned.length} {seqType === 'protein' ? 'aa' : 'nt'}
+            </span>
           </div>
           <textarea
             rows={5}
@@ -202,7 +204,9 @@ export const SequenceComparison: React.FC<SequenceComparisonProps> = ({ onBack }
         <div style={{ background: '#0F172A', border: '1px solid #1E293B', borderRadius: '12px', padding: '16px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
             <strong>Sequence 2 ({parsed2.header || 'Unnamed'})</strong>
-            <span style={{ fontSize: '12px', color: '#94A3B8' }}>{val2.cleaned.length} bp/aa</span>
+            <span style={{ fontSize: '12px', color: '#94A3B8' }}>
+              {val2.cleaned.length} {seqType === 'protein' ? 'aa' : 'nt'}
+            </span>
           </div>
           <textarea
             rows={5}
@@ -260,6 +264,15 @@ export const SequenceComparison: React.FC<SequenceComparisonProps> = ({ onBack }
                 <span style={{ color: '#94A3B8', fontSize: '13px' }}>Alignment Length</span>
                 <h2 style={{ margin: '8px 0 0', color: '#FB923C' }}>{alignmentResult.alignmentLength}</h2>
               </div>
+              {alignType === 'local' && alignmentResult.startPos1 !== undefined && (
+                <div style={{ background: '#0F172A', border: '1px solid #1E293B', borderRadius: '8px', padding: '16px', gridColumn: '1 / -1' }}>
+                  <span style={{ color: '#94A3B8', fontSize: '13px' }}>Local Subsequence Coordinates (1-based)</span>
+                  <div style={{ margin: '8px 0 0', color: '#38BDF8', fontSize: '0.95rem', fontFamily: 'monospace', lineHeight: '1.6' }}>
+                    Seq 1: {alignmentResult.startPos1} – {alignmentResult.endPos1}<br />
+                    Seq 2: {alignmentResult.startPos2} – {alignmentResult.endPos2}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
