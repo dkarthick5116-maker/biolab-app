@@ -18,13 +18,36 @@ interface SequenceComparisonProps {
 const SAMPLE_DNA_1 = `>Seq1_WildType\nATGCCGTTAGGCTACGAT`;
 const SAMPLE_DNA_2 = `>Seq2_Mutant\nATGTCGTTAGGCT-CGAT`;
 
+/**
+ * Generates the pairwise alignment match indicator line:
+ * - "|" = Exact match
+ * - "." = Mismatch (substitution)
+ * - " " = Gap (either sequence contains '-')
+ */
+function generateIndicator(seq1: string, seq2: string): string {
+  let indicator = '';
+  const len = Math.min(seq1.length, seq2.length);
+  for (let i = 0; i < len; i++) {
+    const c1 = seq1[i];
+    const c2 = seq2[i];
+    if (c1 === '-' || c2 === '-') {
+      indicator += ' ';
+    } else if (c1 === c2) {
+      indicator += '|';
+    } else {
+      indicator += '.';
+    }
+  }
+  return indicator;
+}
+
 export const SequenceComparison: React.FC<SequenceComparisonProps> = ({ onBack }) => {
   const [seqType, setSeqType] = useState<SequenceType>('dna');
   const [alignType, setAlignType] = useState<AlignmentType>('global');
-  
+
   const [input1, setInput1] = useState<string>(SAMPLE_DNA_1);
   const [input2, setInput2] = useState<string>(SAMPLE_DNA_2);
-  
+
   const [activeTab, setActiveTab] = useState<'overview' | 'alignment' | 'statistics' | 'dotmatrix' | 'differences'>('overview');
 
   // Scoring parameters
@@ -116,7 +139,7 @@ export const SequenceComparison: React.FC<SequenceComparisonProps> = ({ onBack }
         </div>
       </div>
 
-      {/* Control Panel: Sequence Type & Algorithm */}
+      {/* Control Panel */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', background: '#0F172A', border: '1px solid #1E293B', borderRadius: '12px', padding: '16px', marginBottom: '20px', alignItems: 'center' }}>
         <div>
           <label style={{ display: 'block', fontSize: '12px', color: '#94A3B8', marginBottom: '4px' }}>Sequence Type</label>
@@ -195,7 +218,7 @@ export const SequenceComparison: React.FC<SequenceComparisonProps> = ({ onBack }
       {/* Results Workspace */}
       {alignmentResult && (
         <div>
-          {/* Navigation Tabs */}
+          {/* Tabs */}
           <div style={{ display: 'flex', borderBottom: '1px solid #1E293B', marginBottom: '20px', overflowX: 'auto' }}>
             {(['overview', 'alignment', 'statistics', 'dotmatrix', 'differences'] as const).map((tab) => (
               <button
@@ -253,10 +276,11 @@ export const SequenceComparison: React.FC<SequenceComparisonProps> = ({ onBack }
                 </button>
               </div>
 
-              <div style={{ background: '#0B1120', borderRadius: '8px', padding: '16px', fontFamily: 'monospace', overflowX: 'auto', lineHeight: '1.8' }}>
-                <div style={{ color: '#38BDF8' }}>Seq 1: {alignmentResult.alignedSeq1}</div>
-                <div style={{ color: '#64748B' }}>       {alignmentResult.alignedSeq1.split('').map((c, idx) => (c === alignmentResult.alignedSeq2[idx] ? '|' : ' ')).join('')}</div>
-                <div style={{ color: '#34D399' }}>Seq 2: {alignmentResult.alignedSeq2}</div>
+              {/* Single horizontal scroll container locking Seq 1, indicator, and Seq 2 together */}
+              <div style={{ background: '#0B1120', borderRadius: '8px', padding: '16px', overflowX: 'auto', width: '100%', boxSizing: 'border-box' }}>
+                <pre style={{ margin: 0, fontFamily: 'monospace', fontSize: '14px', whiteSpace: 'pre', wordBreak: 'normal', overflowX: 'visible', lineHeight: '1.8', color: '#F8FAFC' }}>
+                  {`Seq 1: ${alignmentResult.alignedSeq1}\n       ${generateIndicator(alignmentResult.alignedSeq1, alignmentResult.alignedSeq2)}\nSeq 2: ${alignmentResult.alignedSeq2}`}
+                </pre>
               </div>
             </div>
           )}
@@ -325,7 +349,7 @@ export const SequenceComparison: React.FC<SequenceComparisonProps> = ({ onBack }
                     </tr>
                   </thead>
                   <tbody>
-                    {alignmentResult.differences.filter(d => d.type !== 'match').map((diff, idx) => (
+                    {alignmentResult.differences.filter((d) => d.type !== 'match').map((diff, idx) => (
                       <tr key={idx} style={{ borderBottom: '1px solid #1E293B' }}>
                         <td style={{ padding: '8px' }}>{diff.position}</td>
                         <td style={{ padding: '8px' }}>{diff.seq1Pos ?? '-'}</td>
@@ -345,4 +369,4 @@ export const SequenceComparison: React.FC<SequenceComparisonProps> = ({ onBack }
     </div>
   );
 };
-        
+    
