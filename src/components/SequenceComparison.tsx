@@ -24,12 +24,6 @@ const SAMPLE_RNA_2 = `>Seq2_RNA\nAUGUCGUUAGGCUACGAU`;
 const SAMPLE_PROT_1 = `>Seq1_Protein\nMKTIIALSYIFCLVFA`;
 const SAMPLE_PROT_2 = `>Seq2_Protein\nMKTIIALSYIFCLVFA`;
 
-/**
- * Generates the pairwise alignment match indicator line:
- * - "|" = Exact match
- * - "." = Mismatch (substitution)
- * - " " = Gap (either sequence contains '-')
- */
 function generateIndicator(seq1: string, seq2: string): string {
   let indicator = '';
   const len = Math.min(seq1.length, seq2.length);
@@ -56,7 +50,6 @@ export const SequenceComparison: React.FC<SequenceComparisonProps> = ({ onBack }
 
   const [activeTab, setActiveTab] = useState<'overview' | 'alignment' | 'statistics' | 'dotmatrix' | 'differences'>('overview');
 
-  // Scoring parameters
   const [scoring] = useState<ScoringParameters>({
     match: 2,
     mismatch: -1,
@@ -64,18 +57,15 @@ export const SequenceComparison: React.FC<SequenceComparisonProps> = ({ onBack }
     gapExtend: -1,
   });
 
-  // Dot matrix settings
   const [windowSize, setWindowSize] = useState<number>(3);
   const [threshold, setThreshold] = useState<number>(80);
 
-  // Validation
   const val1 = useMemo(() => validateSequence(input1, seqType), [input1, seqType]);
   const val2 = useMemo(() => validateSequence(input2, seqType), [input2, seqType]);
 
   const parsed1 = useMemo(() => parseFastaInput(input1), [input1]);
   const parsed2 = useMemo(() => parseFastaInput(input2), [input2]);
 
-  // Execution
   const alignmentResult = useMemo(() => {
     if (!val1.isValid || !val2.isValid) return null;
     if (alignType === 'global') {
@@ -124,7 +114,31 @@ export const SequenceComparison: React.FC<SequenceComparisonProps> = ({ onBack }
     a.click();
     URL.revokeObjectURL(url);
   };
-   // src/components/SequenceComparison.tsx (Part 2 of 2)
+
+  const handleDownloadDifferencesCSV = () => {
+    if (!alignmentResult) return;
+    const diffs = alignmentResult.differences.filter((d) => d.type !== 'match');
+    
+    let csvContent = `\ufeff# BioLab 2.0 Difference Report\n`;
+    csvContent += `# Algorithm,${alignType === 'global' ? 'Needleman-Wunsch (Global)' : 'Smith-Waterman (Local)'}\n`;
+    csvContent += `# Sequence 1,${parsed1.header || 'Sequence 1'}\n`;
+    csvContent += `# Sequence 2,${parsed2.header || 'Sequence 2'}\n`;
+    csvContent += `Difference Number,Alignment Column,Sequence 1 Position,Sequence 2 Position,Sequence 1 Character,Sequence 2 Character,Difference Type\n`;
+
+    if (diffs.length === 0) {
+      csvContent += `#,No sequence differences detected,-,-,-,-,-\n`;
+    } else {
+      diffs.forEach((d, idx) => {
+        const seq1Pos = d.seq1Pos !== null ? d.seq1Pos : 'Gap';
+        const seq2Pos = d.seq2Pos !== null ? d.seq2Pos : 'Gap';
+        const typeStr = d.type.charAt(0).toUpperCase() + d.type.slice(1);
+        csvContent += `${idx + 1},${d.position},${seq1Pos},${seq2Pos},"${d.res1}","${d.res2}",${typeStr}\n`;
+      });
+    }
+
+    downloadFile(csvContent, 'BioLab2_Differences.csv', 'text/csv;charset=utf-8;');
+  };
+      // src/components/SequenceComparison.tsx (Part 2 of 2)
   return (
     <div style={{ padding: '24px', maxWidth: '1200px', margin: '0 auto', color: '#F1F5F9', fontFamily: 'system-ui, sans-serif' }}>
       {/* Header */}
@@ -206,13 +220,6 @@ export const SequenceComparison: React.FC<SequenceComparisonProps> = ({ onBack }
         </div>
       </div>
 
-      {/* Guidance Note */}
-      <div style={{ background: '#1E293B', borderLeft: '4px solid #38BDF8', padding: '10px 14px', borderRadius: '0 8px 8px 0', marginBottom: '20px', fontSize: '13px', color: '#CBD5E1' }}>
-        {seqType === 'rna' && 'ℹ️ RNA mode validates uracil (U) instead of thymine (T). Use the conversion button above if pasting DNA templates.'}
-        {seqType === 'dna' && 'ℹ️ DNA mode strictly validates standard nucleotides (A, T, G, C) and IUPAC ambiguity symbols.'}
-        {seqType === 'protein' && 'ℹ️ Protein mode validates the 20 standard amino acid residues (note that A, T, G, and C are also valid single-letter amino acid codes for Alanine, Threonine, Glycine, and Cysteine).'}
-      </div>
-
       {/* Dual Input Panels */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px', marginBottom: '24px' }}>
         <div style={{ background: '#0F172A', border: '1px solid #1E293B', borderRadius: '12px', padding: '16px' }}>
@@ -229,7 +236,7 @@ export const SequenceComparison: React.FC<SequenceComparisonProps> = ({ onBack }
             placeholder="Paste sequence 1..."
             style={{ width: '100%', background: '#0B1120', color: '#F8FAFC', border: '1px solid #334155', borderRadius: '8px', padding: '10px', fontFamily: 'monospace', fontSize: '13px', boxSizing: 'border-box' }}
           />
-          {!val1.isValid && <small style={{ color: '#EF4444' }}>Invalid characters found in Sequence 1 for {seqType.toUpperCase()} mode.</small>}
+          {!val1.isValid && <small style={{ color: '#EF4444' }}>Invalid characters found in Sequence 1.</small>}
         </div>
 
         <div style={{ background: '#0F172A', border: '1px solid #1E293B', borderRadius: '12px', padding: '16px' }}>
@@ -246,14 +253,13 @@ export const SequenceComparison: React.FC<SequenceComparisonProps> = ({ onBack }
             placeholder="Paste sequence 2..."
             style={{ width: '100%', background: '#0B1120', color: '#F8FAFC', border: '1px solid #334155', borderRadius: '8px', padding: '10px', fontFamily: 'monospace', fontSize: '13px', boxSizing: 'border-box' }}
           />
-          {!val2.isValid && <small style={{ color: '#EF4444' }}>Invalid characters found in Sequence 2 for {seqType.toUpperCase()} mode.</small>}
+          {!val2.isValid && <small style={{ color: '#EF4444' }}>Invalid characters found in Sequence 2.</small>}
         </div>
       </div>
 
       {/* Results Workspace */}
       {alignmentResult && (
         <div>
-          {/* Tabs */}
           <div style={{ display: 'flex', borderBottom: '1px solid #1E293B', marginBottom: '20px', overflowX: 'auto' }}>
             {(['overview', 'alignment', 'statistics', 'dotmatrix', 'differences'] as const).map((tab) => (
               <button
@@ -295,19 +301,10 @@ export const SequenceComparison: React.FC<SequenceComparisonProps> = ({ onBack }
                 <span style={{ color: '#94A3B8', fontSize: '13px' }}>Alignment Length</span>
                 <h2 style={{ margin: '8px 0 0', color: '#FB923C' }}>{alignmentResult.alignmentLength}</h2>
               </div>
-              {alignType === 'local' && alignmentResult.startPos1 !== undefined && (
-                <div style={{ background: '#0F172A', border: '1px solid #1E293B', borderRadius: '8px', padding: '16px', gridColumn: '1 / -1' }}>
-                  <span style={{ color: '#94A3B8', fontSize: '13px' }}>Local Subsequence Coordinates (1-based)</span>
-                  <div style={{ margin: '8px 0 0', color: '#38BDF8', fontSize: '0.95rem', fontFamily: 'monospace', lineHeight: '1.6' }}>
-                    Seq 1: {alignmentResult.startPos1} – {alignmentResult.endPos1}<br />
-                    Seq 2: {alignmentResult.startPos2} – {alignmentResult.endPos2}
-                  </div>
-                </div>
-              )}
             </div>
           )}
 
-          {/* TAB 2: ALIGNMENT VISUALIZER */}
+          {/* TAB 2: ALIGNMENT */}
           {activeTab === 'alignment' && (
             <div style={{ background: '#0F172A', border: '1px solid #1E293B', borderRadius: '8px', padding: '20px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
@@ -319,8 +316,6 @@ export const SequenceComparison: React.FC<SequenceComparisonProps> = ({ onBack }
                   Download Alignment FASTA
                 </button>
               </div>
-
-              {/* Single horizontal scroll container locking Seq 1, indicator, and Seq 2 together */}
               <div style={{ background: '#0B1120', borderRadius: '8px', padding: '16px', overflowX: 'auto', width: '100%', boxSizing: 'border-box' }}>
                 <pre style={{ margin: 0, fontFamily: 'monospace', fontSize: '14px', whiteSpace: 'pre', wordBreak: 'normal', overflowX: 'visible', lineHeight: '1.8', color: '#F8FAFC' }}>
                   {`Seq 1: ${alignmentResult.alignedSeq1}\n       ${generateIndicator(alignmentResult.alignedSeq1, alignmentResult.alignedSeq2)}\nSeq 2: ${alignmentResult.alignedSeq2}`}
@@ -337,7 +332,7 @@ export const SequenceComparison: React.FC<SequenceComparisonProps> = ({ onBack }
                 <li><strong>Algorithm:</strong> {alignType === 'global' ? 'Needleman–Wunsch (Global)' : 'Smith–Waterman (Local)'}</li>
                 <li><strong>Exact Matches:</strong> {alignmentResult.matches}</li>
                 <li><strong>Mismatches:</strong> {alignmentResult.mismatches}</li>
-                <li><strong>Gap Insertions/Deletions:</strong> {alignmentResult.gaps}</li>
+                <li><strong>Gaps:</strong> {alignmentResult.gaps}</li>
                 <li><strong>Identity:</strong> {alignmentResult.identityPercent}%</li>
               </ul>
               <button
@@ -365,13 +360,6 @@ export const SequenceComparison: React.FC<SequenceComparisonProps> = ({ onBack }
                   <input type="range" min={50} max={100} value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} />
                 </div>
               </div>
-
-              {/* Axis Label Guidance */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#94A3B8', marginBottom: '4px' }}>
-                <span>X-Axis: Sequence 1 ({val1.cleaned.length} {seqType === 'protein' ? 'aa' : 'nt'})</span>
-                <span>Y-Axis: Sequence 2 ({val2.cleaned.length} {seqType === 'protein' ? 'aa' : 'nt'})</span>
-              </div>
-
               <div style={{ width: '100%', height: '300px', background: '#0B1120', borderRadius: '8px', position: 'relative', overflow: 'hidden', border: '1px solid #334155' }}>
                 <svg width="100%" height="100%" viewBox={`0 0 ${val1.cleaned.length || 1} ${val2.cleaned.length || 1}`} preserveAspectRatio="none">
                   {dotMatrixPoints.map((pt, idx) => (
@@ -385,32 +373,47 @@ export const SequenceComparison: React.FC<SequenceComparisonProps> = ({ onBack }
           {/* TAB 5: DIFFERENCES */}
           {activeTab === 'differences' && (
             <div style={{ background: '#0F172A', border: '1px solid #1E293B', borderRadius: '8px', padding: '20px' }}>
-              <h3 style={{ margin: '0 0 16px' }}>Mutation & Difference Table</h3>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
+                <h3 style={{ margin: 0 }}>Mutation & Difference Table</h3>
+                <button
+                  onClick={handleDownloadDifferencesCSV}
+                  style={{ background: '#0284C7', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: '6px', cursor: 'pointer', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}
+                >
+                  📥 Download Differences CSV
+                </button>
+              </div>
+
               <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', border: '1px solid #1E293B', borderRadius: '8px' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '14px', whiteSpace: 'nowrap' }}>
-                  <thead>
-                    <tr style={{ borderBottom: '1px solid #334155', color: '#94A3B8', background: '#0B1120' }}>
-                      <th style={{ padding: '10px 12px', position: 'sticky', left: 0, background: '#0B1120', zIndex: 2, boxShadow: '2px 0 5px rgba(0,0,0,0.3)' }}>Alignment Pos</th>
-                      <th style={{ padding: '10px 12px' }}>Seq 1 Pos</th>
-                      <th style={{ padding: '10px 12px' }}>Seq 2 Pos</th>
-                      <th style={{ padding: '10px 12px' }}>Seq 1 Residue</th>
-                      <th style={{ padding: '10px 12px' }}>Seq 2 Residue</th>
-                      <th style={{ padding: '10px 12px' }}>Type</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {alignmentResult.differences.filter((d) => d.type !== 'match').map((diff, idx) => (
-                      <tr key={idx} style={{ borderBottom: '1px solid #1E293B' }}>
-                        <td style={{ padding: '10px 12px', position: 'sticky', left: 0, background: '#0F172A', zIndex: 1, boxShadow: '2px 0 5px rgba(0,0,0,0.3)' }}>{diff.position}</td>
-                        <td style={{ padding: '10px 12px' }}>{diff.seq1Pos ?? '-'}</td>
-                        <td style={{ padding: '10px 12px' }}>{diff.seq2Pos ?? '-'}</td>
-                        <td style={{ padding: '10px 12px', fontFamily: 'monospace' }}>{diff.res1}</td>
-                        <td style={{ padding: '10px 12px', fontFamily: 'monospace' }}>{diff.res2}</td>
-                        <td style={{ padding: '10px 12px', textTransform: 'capitalize', color: diff.type === 'substitution' ? '#F59E0B' : '#EF4444' }}>{diff.type}</td>
+                {alignmentResult.differences.filter((d) => d.type !== 'match').length === 0 ? (
+                  <div style={{ padding: '24px', textAlign: 'center', color: '#94A3B8' }}>
+                    No sequence differences detected.
+                  </div>
+                ) : (
+                  <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '14px', whiteSpace: 'nowrap' }}>
+                    <thead>
+                      <tr style={{ borderBottom: '1px solid #334155', color: '#94A3B8', background: '#0B1120' }}>
+                        <th style={{ padding: '10px 12px', position: 'sticky', left: 0, background: '#0B1120', zIndex: 2, boxShadow: '2px 0 5px rgba(0,0,0,0.3)' }}>Alignment Pos</th>
+                        <th style={{ padding: '10px 12px' }}>Seq 1 Pos</th>
+                        <th style={{ padding: '10px 12px' }}>Seq 2 Pos</th>
+                        <th style={{ padding: '10px 12px' }}>Seq 1 Residue</th>
+                        <th style={{ padding: '10px 12px' }}>Seq 2 Residue</th>
+                        <th style={{ padding: '10px 12px' }}>Type</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {alignmentResult.differences.filter((d) => d.type !== 'match').map((diff, idx) => (
+                        <tr key={idx} style={{ borderBottom: '1px solid #1E293B' }}>
+                          <td style={{ padding: '10px 12px', position: 'sticky', left: 0, background: '#0F172A', zIndex: 1, boxShadow: '2px 0 5px rgba(0,0,0,0.3)' }}>{diff.position}</td>
+                          <td style={{ padding: '10px 12px' }}>{diff.seq1Pos ?? '-'}</td>
+                          <td style={{ padding: '10px 12px' }}>{diff.seq2Pos ?? '-'}</td>
+                          <td style={{ padding: '10px 12px', fontFamily: 'monospace' }}>{diff.res1}</td>
+                          <td style={{ padding: '10px 12px', fontFamily: 'monospace' }}>{diff.res2}</td>
+                          <td style={{ padding: '10px 12px', textTransform: 'capitalize', color: diff.type === 'substitution' ? '#F59E0B' : '#EF4444' }}>{diff.type}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
               </div>
             </div>
           )}
@@ -419,4 +422,4 @@ export const SequenceComparison: React.FC<SequenceComparisonProps> = ({ onBack }
     </div>
   );
 };
-                     
+            
