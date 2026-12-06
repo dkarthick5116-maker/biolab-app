@@ -21,21 +21,20 @@ export interface AlignmentResult {
   alignmentLength: number;
   identityPercent: number;
   similarityPercent?: number;
-  startPos1?: number; // 1-based (for local)
+  startPos1?: number;
   endPos1?: number;
   startPos2?: number;
   endPos2?: number;
   differences: Array<{
-    position: number;
-    seq1Pos: number | null;
-    seq2Pos: number | null;
+    position: number; // 1-based alignment column
+    seq1Pos: number | null; // 1-based sequence 1 position or null (gap)
+    seq2Pos: number | null; // 1-based sequence 2 position or null (gap)
     res1: string;
     res2: string;
     type: 'substitution' | 'insertion' | 'deletion' | 'match';
   }>;
 }
 
-// BLOSUM62 Matrix subset for standard amino acids
 export const BLOSUM62: Record<string, Record<string, number>> = {
   A: { A: 4, R: -1, N: -2, D: -2, C: 0, Q: -1, E: -1, G: 0, H: -2, I: -1, L: -1, K: -1, M: -1, F: -2, P: -1, S: 1, T: 0, W: -3, Y: -2, V: 0 },
   R: { A: -1, R: 5, N: 0, D: -2, C: -3, Q: 1, E: 0, G: -2, H: 0, I: -3, L: -2, K: 2, M: -1, F: -3, P: -2, S: -1, T: -1, W: -3, Y: -2, V: -3 },
@@ -97,7 +96,7 @@ export function getScore(a: string, b: string, type: SequenceType, params: Scori
   if (type === 'protein') {
     const row = BLOSUM62[a];
     if (row && row[b] !== undefined) return row[b];
-    return a === b ? 4 : -2; // fallback
+    return a === b ? 4 : -2;
   } else {
     return a === b ? params.match : params.mismatch;
   }
@@ -109,7 +108,7 @@ export function computeNeedlemanWunsch(seq1: string, seq2: string, type: Sequenc
   const gap = params.gapOpen;
 
   const dp: number[][] = Array.from({ length: n + 1 }, () => Array(m + 1).fill(0));
-  const ptr: number[][] = Array.from({ length: n + 1 }, () => Array(m + 1).fill(0)); // 1: diag, 2: up, 3: left
+  const ptr: number[][] = Array.from({ length: n + 1 }, () => Array(m + 1).fill(0));
 
   for (let i = 0; i <= n; i++) { dp[i][0] = i * gap; ptr[i][0] = 2; }
   for (let j = 0; j <= m; j++) { dp[0][j] = j * gap; ptr[0][j] = 3; }
@@ -139,48 +138,81 @@ export function computeNeedlemanWunsch(seq1: string, seq2: string, type: Sequenc
   let j = m;
   let aligned1 = '';
   let aligned2 = '';
-  let matches = 0;
-  let mismatches = 0;
-  let gaps = 0;
-
-  const diffs: AlignmentResult['differences'] = [];
-  let alignmentIdx = 0;
 
   while (i > 0 || j > 0) {
-    alignmentIdx++;
     if (i > 0 && j > 0 && ptr[i][j] === 1) {
-      const res1 = seq1[i - 1];
-      const res2 = seq2[j - 1];
-      aligned1 = res1 + aligned1;
-      aligned2 = res2 + aligned2;
-      if (res1 === res2) {
-        matches++;
-        diffs.unshift({ position: alignmentIdx, seq1Pos: i, seq2Pos: j, res1, res2, type: 'match' });
-      } else {
-        mismatches++;
-        diffs.unshift({ position: alignmentIdx, seq1Pos: i, seq2Pos: j, res1, res2, type: 'substitution' });
-      }
+      aligned1 = seq1[i - 1] + aligned1;
+      aligned2 = seq2[j - 1] + aligned2;
       i--; j--;
     } else if (i > 0 && (j === 0 || ptr[i][j] === 2)) {
-      const res1 = seq1[i - 1];
-      aligned1 = res1 + aligned1;
+      aligned1 = seq1[i - 1] + aligned1;
       aligned2 = '-' + aligned2;
-      gaps++;
-      diffs.unshift({ position: alignmentIdx, seq1Pos: i, seq2Pos: null, res1, res2: '-', type: 'deletion' });
       i--;
     } else {
-      const res2 = seq2[j - 1];
       aligned1 = '-' + aligned1;
-      aligned2 = res2 + aligned2;
-      gaps++;
-      diffs.unshift({ position: alignmentIdx, seq1Pos: null, seq2Pos: j, res1: '-', res2, type: 'insertion' });
+      aligned2 = seq2[j - 1] + aligned2;
       j--;
     }
   }
 
+  let matches = 0;
+  let mismatches = 0;
+  let gaps = 0;
+  const diffs: AlignmentResult['differences'] = [];
+  let curPos1 = 1;
+  let curPos2 = 1;
+
+  for (let c = 0; c < aligned1.length; c++) {
+    const alignmentCol = c + 1;
+    const res1 = aligned1[c];
+    const res2 = aligned2[c];
+
+    const hasSeq1 = res1 !== '-';
+    const hasSeq2 = res2 !== '-';
+
+    let type: 'match' | 'substitution' | 'insertion' | 'deletion' = 'match';
+    let seq1Pos: number | null = null;
+    let seq2Pos: number | null = null;
+
+    if (hasSeq1 && hasSeq2) {
+      seq1Pos = curPos1;
+      seq2Pos = curPos2;
+      if (res1 === res2) {
+        matches++;
+        type = 'match';
+      } else {
+        mismatches++;
+        type = 'substitution';
+      }
+      curPos1++;
+      curPos2++;
+    } else if (hasSeq1 && !hasSeq2) {
+      gaps++;
+      seq1Pos = curPos1;
+      seq2Pos = null;
+      type = 'deletion';
+      curPos1++;
+    } else {
+      gaps++;
+      seq1Pos = null;
+      seq2Pos = curPos2;
+      type = 'insertion';
+      curPos2++;
+    }
+
+    diffs.push({
+      position: alignmentCol,
+      seq1Pos,
+      seq2Pos,
+      res1,
+      res2,
+      type,
+    });
+  }
+
   const alignmentLength = aligned1.length;
   const identityPercent = alignmentLength > 0 ? parseFloat(((matches / alignmentLength) * 100).toFixed(2)) : 0;
-  const similarityPercent = type === 'protein' ? identityPercent + 5 : undefined; // Simplified similarity approximation
+  const similarityPercent = type === 'protein' ? identityPercent + 5 : undefined;
 
   return {
     score: dp[n][m],
@@ -226,53 +258,87 @@ export function computeSmithWaterman(seq1: string, seq2: string, type: SequenceT
   let j = maxJ;
   let aligned1 = '';
   let aligned2 = '';
-  let matches = 0;
-  let mismatches = 0;
-  let gaps = 0;
-  const diffs: AlignmentResult['differences'] = [];
-  let alignmentIdx = 0;
-
-  const endPos1 = maxI;
-  const endPos2 = maxJ;
 
   while (i > 0 && j > 0 && dp[i][j] > 0) {
-    alignmentIdx++;
     const currentScore = dp[i][j];
     const diagScore = dp[i - 1][j - 1] + getScore(seq1[i - 1], seq2[j - 1], type, params);
     const upScore = dp[i - 1][j] + gap;
 
     if (currentScore === diagScore) {
-      const res1 = seq1[i - 1];
-      const res2 = seq2[j - 1];
-      aligned1 = res1 + aligned1;
-      aligned2 = res2 + aligned2;
-      if (res1 === res2) {
-        matches++;
-        diffs.unshift({ position: alignmentIdx, seq1Pos: i, seq2Pos: j, res1, res2, type: 'match' });
-      } else {
-        mismatches++;
-        diffs.unshift({ position: alignmentIdx, seq1Pos: i, seq2Pos: j, res1, res2, type: 'substitution' });
-      }
+      aligned1 = seq1[i - 1] + aligned1;
+      aligned2 = seq2[j - 1] + aligned2;
       i--; j--;
     } else if (currentScore === upScore) {
-      const res1 = seq1[i - 1];
-      aligned1 = res1 + aligned1;
+      aligned1 = seq1[i - 1] + aligned1;
       aligned2 = '-' + aligned2;
-      gaps++;
-      diffs.unshift({ position: alignmentIdx, seq1Pos: i, seq2Pos: null, res1, res2: '-', type: 'deletion' });
       i--;
     } else {
-      const res2 = seq2[j - 1];
       aligned1 = '-' + aligned1;
-      aligned2 = res2 + aligned2;
-      gaps++;
-      diffs.unshift({ position: alignmentIdx, seq1Pos: null, seq2Pos: j, res1: '-', res2, type: 'insertion' });
+      aligned2 = seq2[j - 1] + aligned2;
       j--;
     }
   }
 
   const startPos1 = i + 1;
   const startPos2 = j + 1;
+  const endPos1 = maxI;
+  const endPos2 = maxJ;
+
+  let matches = 0;
+  let mismatches = 0;
+  let gaps = 0;
+  const diffs: AlignmentResult['differences'] = [];
+  let curPos1 = startPos1;
+  let curPos2 = startPos2;
+
+  for (let c = 0; c < aligned1.length; c++) {
+    const alignmentCol = c + 1;
+    const res1 = aligned1[c];
+    const res2 = aligned2[c];
+
+    const hasSeq1 = res1 !== '-';
+    const hasSeq2 = res2 !== '-';
+
+    let type: 'match' | 'substitution' | 'insertion' | 'deletion' = 'match';
+    let seq1Pos: number | null = null;
+    let seq2Pos: number | null = null;
+
+    if (hasSeq1 && hasSeq2) {
+      seq1Pos = curPos1;
+      seq2Pos = curPos2;
+      if (res1 === res2) {
+        matches++;
+        type = 'match';
+      } else {
+        mismatches++;
+        type = 'substitution';
+      }
+      curPos1++;
+      curPos2++;
+    } else if (hasSeq1 && !hasSeq2) {
+      gaps++;
+      seq1Pos = curPos1;
+      seq2Pos = null;
+      type = 'deletion';
+      curPos1++;
+    } else {
+      gaps++;
+      seq1Pos = null;
+      seq2Pos = curPos2;
+      type = 'insertion';
+      curPos2++;
+    }
+
+    diffs.push({
+      position: alignmentCol,
+      seq1Pos,
+      seq2Pos,
+      res1,
+      res2,
+      type,
+    });
+  }
+
   const alignmentLength = aligned1.length;
   const identityPercent = alignmentLength > 0 ? parseFloat(((matches / alignmentLength) * 100).toFixed(2)) : 0;
 
@@ -312,4 +378,4 @@ export function computeDotMatrix(seq1: string, seq2: string, windowSize: number,
   }
   return points;
       }
-      
+  
