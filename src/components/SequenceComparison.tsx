@@ -1,4 +1,4 @@
-// src/components/SequenceComparison.tsx
+// src/components/SequenceComparison.tsx (Part 1 of 2)
 import React, { useState, useMemo } from 'react';
 import {
   SequenceType,
@@ -124,7 +124,7 @@ export const SequenceComparison: React.FC<SequenceComparisonProps> = ({ onBack }
     a.click();
     URL.revokeObjectURL(url);
   };
-
+   // src/components/SequenceComparison.tsx (Part 2 of 2)
   return (
     <div style={{ padding: '24px', maxWidth: '1200px', margin: '0 auto', color: '#F1F5F9', fontFamily: 'system-ui, sans-serif' }}>
       {/* Header */}
@@ -154,7 +154,7 @@ export const SequenceComparison: React.FC<SequenceComparisonProps> = ({ onBack }
       {/* Control Panel */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', background: '#0F172A', border: '1px solid #1E293B', borderRadius: '12px', padding: '16px', marginBottom: '20px', alignItems: 'center' }}>
         <div>
-          <label style={{ display: 'block', fontSize: '12px', color: '#94A3B8', marginBottom: '4px' }}>Sequence Type</label>
+          <label style={{ display: 'block', fontSize: '12px', color: '#94A3B8', marginBottom: '4px' }}>Sequence Type (Manual Selection)</label>
           <select
             value={seqType}
             onChange={(e) => handleTypeChange(e.target.value as SequenceType)}
@@ -210,7 +210,7 @@ export const SequenceComparison: React.FC<SequenceComparisonProps> = ({ onBack }
       <div style={{ background: '#1E293B', borderLeft: '4px solid #38BDF8', padding: '10px 14px', borderRadius: '0 8px 8px 0', marginBottom: '20px', fontSize: '13px', color: '#CBD5E1' }}>
         {seqType === 'rna' && 'ℹ️ RNA mode validates uracil (U) instead of thymine (T). Use the conversion button above if pasting DNA templates.'}
         {seqType === 'dna' && 'ℹ️ DNA mode strictly validates standard nucleotides (A, T, G, C) and IUPAC ambiguity symbols.'}
-        {seqType === 'protein' && 'ℹ️ Protein mode validates standard 20 amino acid residues (including A, T, G, C which represent Alanine, Threonine, Glycine, and Cysteine).'}
+        {seqType === 'protein' && 'ℹ️ Protein mode validates the 20 standard amino acid residues (note that A, T, G, and C are also valid single-letter amino acid codes for Alanine, Threonine, Glycine, and Cysteine).'}
       </div>
 
       {/* Dual Input Panels */}
@@ -366,7 +366,13 @@ export const SequenceComparison: React.FC<SequenceComparisonProps> = ({ onBack }
                 </div>
               </div>
 
-              <div style={{ width: '100%', height: '300px', background: '#0B1120', borderRadius: '8px', position: 'relative', overflow: 'hidden' }}>
+              {/* Axis Label Guidance */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#94A3B8', marginBottom: '4px' }}>
+                <span>X-Axis: Sequence 1 ({val1.cleaned.length} {seqType === 'protein' ? 'aa' : 'nt'})</span>
+                <span>Y-Axis: Sequence 2 ({val2.cleaned.length} {seqType === 'protein' ? 'aa' : 'nt'})</span>
+              </div>
+
+              <div style={{ width: '100%', height: '300px', background: '#0B1120', borderRadius: '8px', position: 'relative', overflow: 'hidden', border: '1px solid #334155' }}>
                 <svg width="100%" height="100%" viewBox={`0 0 ${val1.cleaned.length || 1} ${val2.cleaned.length || 1}`} preserveAspectRatio="none">
                   {dotMatrixPoints.map((pt, idx) => (
                     <circle key={idx} cx={pt.x} cy={pt.y} r={0.8} fill="#38BDF8" />
@@ -397,7 +403,7 @@ export const SequenceComparison: React.FC<SequenceComparisonProps> = ({ onBack }
                       <tr key={idx} style={{ borderBottom: '1px solid #1E293B' }}>
                         <td style={{ padding: '10px 12px', position: 'sticky', left: 0, background: '#0F172A', zIndex: 1, boxShadow: '2px 0 5px rgba(0,0,0,0.3)' }}>{diff.position}</td>
                         <td style={{ padding: '10px 12px' }}>{diff.seq1Pos ?? '-'}</td>
-                          <td style={{ padding: '10px 12px' }}>{diff.seq2Pos ?? '-'}</td>
+                        <td style={{ padding: '10px 12px' }}>{diff.seq2Pos ?? '-'}</td>
                         <td style={{ padding: '10px 12px', fontFamily: 'monospace' }}>{diff.res1}</td>
                         <td style={{ padding: '10px 12px', fontFamily: 'monospace' }}>{diff.res2}</td>
                         <td style={{ padding: '10px 12px', textTransform: 'capitalize', color: diff.type === 'substitution' ? '#F59E0B' : '#EF4444' }}>{diff.type}</td>
@@ -413,4 +419,4 @@ export const SequenceComparison: React.FC<SequenceComparisonProps> = ({ onBack }
     </div>
   );
 };
-                
+                     
