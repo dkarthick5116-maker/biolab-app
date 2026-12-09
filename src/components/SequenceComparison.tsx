@@ -458,7 +458,13 @@ GGGGGGGGATGACCTGATCGTACGGTAAGGGGGGGG`;
 const DEFAULT_SEQ_2 = `>Local_Test_Sequence_2
 CCCCCCCCATGACCTGATCGTACGGTAACCCCCCCC`;
 
-export const SequenceComparison: React.FC = () => {
+interface SequenceComparisonProps {
+  onBack?: () => void;
+}
+
+export const SequenceComparison: React.FC<SequenceComparisonProps> = ({
+  onBack,
+}) => {
   const [seq1Input, setSeq1Input] = useState<string>(DEFAULT_SEQ_1);
   const [seq2Input, setSeq2Input] = useState<string>(DEFAULT_SEQ_2);
   const [algorithm, setAlgorithm] = useState<AlignmentAlgorithm>("local");
@@ -523,6 +529,16 @@ export const SequenceComparison: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-4 text-slate-100">
+         {onBack && (
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
+        >
+          &larr; Back
+        </button>
+      )}
+      
       <div className="grid gap-4 md:grid-cols-2">
         <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-4">
           <div className="mb-2 flex items-center justify-between">
