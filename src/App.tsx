@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { DNAAnalyzer as DnaAnalyzer } from "./components/DNAAnalyzer";
+import DnaAnalyzer from "./components/EXACT_FILENAME_HERE";
 import RnaAnalyzer from "./components/RNAAnalyzer";
 import { ProteinAnalyzer } from "./components/ProteinAnalyzer";
 import SequenceComparison from "./components/SequenceComparison";
