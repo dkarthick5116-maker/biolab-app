@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import DnaAnalyzer from "./components/DnaAnalyzer";
-import RnaAnalyzer from "./components/RnaAnalyzer";
-import ProteinAnalyzer from "./components/ProteinAnalyzer";
+import { DNAAnalyzer as DnaAnalyzer } from "./components/DNAAnalyzer";
+import { RNAAnalyzer as RnaAnalyzer } from "./components/RNAAnalyzer";
+import { ProteinAnalyzer } from "./components/ProteinAnalyzer";
 import SequenceComparison from "./components/SequenceComparison";
 import NcbiDatabase, { NcbiTransferPayload } from "./components/NcbiDatabase";
 
